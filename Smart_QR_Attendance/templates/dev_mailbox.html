@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block title %}Local Development Mailbox{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LOCAL TESTING ONLY</span><h1>Development Mailbox</h1><p class="muted">These locally captured messages simulate email delivery while testing on this computer. They are not sent to an external email provider.</p></div><a class="btn secondary" href="{{ url_for('student_verify_otp') }}">Back to OTP Verification</a></div>
+<section class="content-card">
+  {% if messages %}
+    <div class="table-wrap"><table><thead><tr><th>Recipient</th><th>Purpose</th><th>Verification Code</th><th>Sent</th><th>Expires</th></tr></thead><tbody>
+    {% for message in messages %}<tr><td>{{ message.email }}</td><td>{{ message.purpose }}</td><td><strong class="otp-mail-code">{{ message.otp }}</strong></td><td>{{ message.sent_at }}</td><td>{{ message.expires_at }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty-state">No local OTP messages have been generated in this run yet.</div>{% endif %}
+  <div class="notice top-gap">OTP values are held in server memory for local testing only. They are not saved as plaintext in the database or application logs. Restarting the server clears this mailbox.</div>
+</section>
+{% endblock %}

@@ -1,0 +1,2 @@
+This project is provided for educational and institutional demonstration purposes.
+Review security, privacy, and deployment settings before using it with real student data.

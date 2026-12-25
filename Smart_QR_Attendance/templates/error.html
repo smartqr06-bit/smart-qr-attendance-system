@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}{{ code }} | Smart QR Attendance{% endblock %}
+{% block content %}<div class="auth-wrap"><section class="auth-card center-text"><span class="error-code">{{ code }}</span><h1>Something went wrong</h1><p class="muted">{{ message }}</p><a class="btn primary full" href="{{ url_for('index') }}">Return to Homepage</a></section></div>{% endblock %}

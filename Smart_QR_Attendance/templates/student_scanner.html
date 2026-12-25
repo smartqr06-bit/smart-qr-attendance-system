@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% block title %}Scan Attendance QR{% endblock %}
+{% block head %}<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>{% endblock %}
+{% block content %}<div class="page-heading"><div><span class="eyebrow">STUDENT PORTAL</span><h1>Scan Attendance QR</h1><p class="muted">Scan the active QR code displayed by your teacher. Camera and location permissions are required.</p></div><a class="btn secondary" href="{{ url_for('student_dashboard') }}">Back to Dashboard</a></div>
+<div class="scanner-layout"><section class="content-card scanner-card"><div id="qr-reader"></div><div id="scan-status" class="scan-status info">Choose a camera and scan your teacher's current QR code.</div><button id="start-scan" class="btn primary full" type="button">Start Camera Scanner</button><button id="stop-scan" class="btn secondary full" type="button" disabled>Stop Scanner</button></section><aside class="content-card instructions"><h2>Before you scan</h2><ol><li>Sign in using your student ID and password.</li><li>Allow camera access when your browser asks.</li><li>Allow location access for GPS verification.</li><li>Scan the QR code currently displayed on the teacher dashboard.</li></ol><div class="notice">Attendance can be marked only while the teacher's session is active and your device is within the configured college GPS radius.</div><p class="muted small">If the scanner does not load, check your internet connection and refresh the page. Camera access requires localhost or HTTPS.</p></aside></div>{% endblock %}
+{% block scripts %}<script>
+(() => {
+  const statusBox = document.getElementById('scan-status');
+  const startBtn = document.getElementById('start-scan');
+  const stopBtn = document.getElementById('stop-scan');
+  let scanner = null, busy = false;
+  const setStatus = (message, type='info') => { statusBox.className = 'scan-status ' + type; statusBox.textContent = message; };
+  async function submitToken(token) {
+    if (busy) return; busy = true; setStatus('QR scanned. Checking your current location…');
+    if (!navigator.geolocation) { setStatus('This browser does not support location services.', 'error'); busy = false; return; }
+    navigator.geolocation.getCurrentPosition(async position => {
+      try {
+        const response = await fetch('{{ url_for("mark_attendance") }}', {
+          method: 'POST', headers: {'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name="csrf-token"]').content},
+          body: JSON.stringify({token, latitude:position.coords.latitude, longitude:position.coords.longitude, accuracy:position.coords.accuracy})
+        });
+        const result = await response.json();
+        if (result.ok) { setStatus(`${result.message} GPS distance: ${result.distance_m} m.`, 'success'); if (scanner) await scanner.stop().catch(()=>{}); startBtn.disabled = false; stopBtn.disabled = true; }
+        else { setStatus(result.message || 'Attendance could not be marked.', 'error'); busy = false; }
+      } catch (error) { setStatus('Could not contact the attendance server. Check your connection and try again.', 'error'); busy = false; }
+    }, error => {
+      const message = error.code === 1 ? 'Location permission was denied. Allow location access and scan again.' : error.code === 2 ? 'Your location is unavailable. Enable device location services and retry.' : 'Location request timed out. Try again in an open area.';
+      setStatus(message, 'error'); busy = false;
+    }, {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+  }
+  startBtn.addEventListener('click', async () => {
+    if (typeof Html5Qrcode === 'undefined') { setStatus('Scanner library unavailable. Check your internet connection and reload this page.', 'error'); return; }
+    try {
+      scanner = new Html5Qrcode('qr-reader');
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras.length) throw new Error('No camera found.');
+      const camera = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+      await scanner.start(camera.id, {fps:10, qrbox:{width:240,height:240}}, decoded => submitToken(decoded), () => {});
+      startBtn.disabled = true; stopBtn.disabled = false; setStatus('Camera active. Point it at your teacher’s current QR code.');
+    } catch (error) { setStatus(error.message || 'Could not start the camera. Check browser camera permissions.', 'error'); scanner = null; }
+  });
+  stopBtn.addEventListener('click', async () => { if (scanner) await scanner.stop().catch(()=>{}); scanner = null; busy = false; startBtn.disabled = false; stopBtn.disabled = true; setStatus('Scanner stopped.'); });
+})();
+</script>{% endblock %}

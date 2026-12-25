@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Smart QR Attendance | Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">A smarter way to manage classroom attendance</span>
+    <h1>Attendance made <span>simple, secure, and smart.</span></h1>
+    <p>Replace manual registers with dynamic QR codes, college-location verification, email OTP authentication, and clear attendance reports.</p>
+    <div class="hero-actions"><a class="btn primary" href="{{ url_for('student_login') }}">Student Login</a><a class="btn secondary" href="{{ url_for('student_register') }}">Create Student Account</a></div>
+    <div class="hero-note">Teachers can sign in using their college-provided account.</div>
+    <a class="text-link" href="{{ url_for('teacher_login') }}">Go to Teacher Login →</a>
+  </div>
+  <div class="hero-visual" aria-hidden="true"><div class="qr-card"><div class="qr-top"><span class="live-dot"></span> LIVE ATTENDANCE</div><div class="decor-qr"><span>▦</span></div><div class="qr-lines"><i></i><i></i><i></i></div><div class="qr-caption">Dynamic QR refresh <strong>15 sec</strong></div></div><div class="floating-pill pill-one">✓ Location verified</div><div class="floating-pill pill-two">OTP protected</div></div>
+</section>
+<section class="section-block"><div class="section-heading"><span class="eyebrow">CORE CAPABILITIES</span><h2>Everything in one attendance workflow</h2><p>Three connected portals designed for students, teachers, and administrators.</p></div>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon">▦</div><h3>Dynamic QR Attendance</h3><p>Teacher QR codes refresh every 15 seconds and are validated by the server.</p></article>
+    <article class="feature-card"><div class="feature-icon">⌖</div><h3>GPS Geofencing</h3><p>Attendance requests are checked against the configured college location and radius.</p></article>
+    <article class="feature-card"><div class="feature-icon">✉</div><h3>Email OTP Security</h3><p>Six-digit email verification protects registration, student sign-in, and password recovery.</p></article>
+    <article class="feature-card"><div class="feature-icon">▤</div><h3>Reports & Analytics</h3><p>View attendance history and export filtered CSV or PDF reports.</p></article>
+  </div>
+</section>
+<section class="portal-strip"><div><span class="eyebrow">GET STARTED</span><h2>Choose your portal</h2></div><div class="portal-actions"><a href="{{ url_for('student_login') }}" class="portal-link"><span>Student Portal</span><b>→</b></a><a href="{{ url_for('teacher_login') }}" class="portal-link"><span>Teacher Portal</span><b>→</b></a></div></section>
+{% endblock %}
